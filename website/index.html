@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Kangaroo — Upper Limit Labs</title>
+  <meta name="description" content="Project Kangaroo by Upper Limit Labs: an open-software, sim-first legged robotics platform for engineers, researchers and scholars, with ready-to-build hardware kits.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090c;
+      --bg-2: #0c1015;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.14);
+      --text: #e8edf2;
+      --muted: #8a96a3;
+      --dim: #5b6570;
+      --accent: #c6ff3d;
+      --accent-2: #39e0ff;
+      --accent-soft: rgba(198, 255, 61, 0.1);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Blueprint grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: var(--mono); }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .eyebrow::before { content: "// "; color: var(--dim); }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(7, 9, 12, 0.7);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0.02em; }
+    .brand-mark {
+      width: 22px; height: 22px;
+      border: 1.5px solid var(--accent);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+    }
+    .brand small { color: var(--muted); font-weight: 400; font-family: var(--mono); font-size: 12px; }
+    nav ul { display: flex; gap: 28px; list-style: none; font-size: 14px; color: var(--muted); }
+    nav ul a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { padding: 88px 0 80px; position: relative; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 48px; }
+    .hero-copy p.lead { margin: 0; }
+    .hero-copy .cta-row { justify-content: flex-start; }
+
+    /* Robot render */
+    .robot { position: relative; margin: 0; }
+    .robot::before {
+      content: ""; position: absolute; inset: 8% 12% 14%;
+      background: radial-gradient(circle, rgba(57, 224, 255, 0.16), transparent 65%);
+      filter: blur(20px);
+      z-index: -1;
+    }
+    .robot svg { width: 100%; height: auto; display: block; overflow: visible; }
+    /* Entrance: four small kangaroo hops in from the right, then idle float. */
+    .robot .hop-x { animation: hop-x 2.4s both; }
+    .robot .hop-y { animation: hop-y 2.4s both; transform-box: fill-box; transform-origin: 50% 100%; }
+    .robot .bot { animation: bob 4s ease-in-out 2.4s infinite; }
+    .robot .shadow {
+      animation: shadow-hop 2.4s both, shadow 4s ease-in-out 2.4s infinite;
+      transform-box: fill-box; transform-origin: center;
+    }
+    .robot .callouts { animation: fade-in 0.6s ease-out 2.3s both; }
+    @keyframes hop-x {
+      0% { transform: translateX(260px); }
+      25% { transform: translateX(195px); }
+      50% { transform: translateX(130px); }
+      75% { transform: translateX(65px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes hop-y {
+      0%, 25%, 50% { transform: translateY(0) scale(1.08, 0.9); animation-timing-function: ease-out; }
+      12.5%, 37.5%, 62.5% { transform: translateY(-44px) scale(0.96, 1.05); animation-timing-function: ease-in; }
+      75% { transform: translateY(0) scale(1.08, 0.9); animation-timing-function: ease-out; }
+      87.5% { transform: translateY(-26px) scale(0.97, 1.04); animation-timing-function: ease-in; }
+      95% { transform: translateY(0) scale(1.06, 0.93); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes shadow-hop {
+      0%, 25%, 50%, 75%, 95%, 100% { transform: scaleX(1); opacity: 0.55; }
+      12.5%, 37.5%, 62.5% { transform: scaleX(0.6); opacity: 0.25; }
+      87.5% { transform: scaleX(0.75); opacity: 0.35; }
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .robot .eye { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    @keyframes shadow { 50% { transform: scaleX(0.9); opacity: 0.35; } }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+    .robot figcaption {
+      text-align: center; margin-top: 8px;
+      font-family: var(--mono); font-size: 11px; color: var(--dim);
+      letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 14px;
+      border: 1px solid var(--line-2);
+      border-radius: 999px;
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(198, 255, 61, 0.6);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 10px rgba(198, 255, 61, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(198, 255, 61, 0); }
+    }
+    .hero h1 {
+      font-size: clamp(44px, 8vw, 96px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+      margin: 28px 0 24px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero p.lead {
+      max-width: 640px; margin: 0 auto;
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+    }
+    .cta-row { display: flex; gap: 12px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono); font-size: 13px;
+      padding: 12px 22px;
+      border: 1px solid var(--line-2);
+      transition: all 0.2s ease;
+    }
+    .btn:hover { border-color: var(--text); }
+    .btn.primary { background: var(--accent); color: #0a0d05; border-color: var(--accent); font-weight: 500; }
+    .btn.primary:hover { box-shadow: 0 0 32px rgba(198, 255, 61, 0.35); }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      margin-top: 80px;
+      border: 1px solid var(--line);
+    }
+    .hero-stats div { padding: 22px 16px; border-right: 1px solid var(--line); }
+    .hero-stats div:last-child { border-right: 0; }
+    .hero-stats b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+    .hero-stats span { font-family: var(--mono); font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; }
+
+    /* Sections */
+    section { padding: 96px 0; border-top: 1px solid var(--line); }
+    .section-head { margin-bottom: 48px; max-width: 680px; }
+    .section-head h2 {
+      font-size: clamp(30px, 4.5vw, 46px);
+      line-height: 1.1; letter-spacing: -0.03em; font-weight: 600;
+      margin-top: 14px;
+    }
+    .section-head p { color: var(--muted); margin-top: 16px; font-size: 17px; }
+
+    /* Principles */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .cell { background: var(--bg); padding: 32px; }
+    .cell .idx { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .cell h3 { font-size: 21px; font-weight: 600; margin: 14px 0 10px; letter-spacing: -0.01em; }
+    .cell p { color: var(--muted); font-size: 15px; }
+
+    .spec-list { margin-top: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .spec-list div { background: var(--bg); padding: 18px 20px; }
+    .spec-list dt { font-family: var(--mono); font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; }
+    .spec-list dd { font-size: 15px; margin-top: 4px; }
+
+    /* In-house actuator */
+    .actuator-figure {
+      border: 1px solid var(--line-2);
+      background: radial-gradient(ellipse at 60% 50%, rgba(57, 224, 255, 0.07), transparent 65%), var(--bg-2);
+      padding: 24px 12px 8px;
+      position: relative;
+    }
+    .actuator-figure svg { width: 100%; height: auto; display: block; }
+    .actuator-figure figcaption {
+      font-family: var(--mono); font-size: 11px; color: var(--dim);
+      text-transform: uppercase; letter-spacing: 0.1em; padding: 8px 12px 8px;
+    }
+    .actuator-figure .spin { animation: spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .actuator-figure .spin-fast { animation-duration: 3s; }
+    .actuator-figure .spin-slow { animation-duration: 24s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .actuator-legend {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 24px;
+    }
+    .actuator-legend div { background: var(--bg); padding: 18px 20px; }
+    .actuator-legend b { display: flex; gap: 10px; align-items: baseline; font-size: 16px; font-weight: 600; }
+    .actuator-legend b i { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .actuator-legend span { display: block; color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+    /* Build status (the tentative release window) */
+    .status-panel {
+      border: 1px solid var(--line-2);
+      background:
+        radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 60%),
+        var(--bg-2);
+      padding: 48px;
+    }
+    .status-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 24px; }
+    .status-top h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.03em; font-weight: 600; line-height: 1.1; margin-top: 14px; }
+    .tag {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 6px 10px; border: 1px dashed var(--accent); color: var(--accent);
+    }
+    .releases { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+    .release { border: 1px solid var(--line); padding: 28px; background: rgba(0, 0, 0, 0.25); }
+    .release .label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .release .when { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 8px 0 4px; }
+    .release .when small { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .release p { color: var(--muted); font-size: 15px; }
+    .bar { height: 4px; background: var(--line); margin-top: 22px; position: relative; overflow: hidden; }
+    .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .bar i::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      animation: shimmer 2.4s infinite;
+    }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .bar-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 8px; }
+    .disclaimer {
+      margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--line-2);
+      font-family: var(--mono); font-size: 12px; color: var(--dim); line-height: 1.7;
+    }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 36px; }
+    .timeline::before {
+      content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 1px;
+      background: linear-gradient(var(--accent), var(--accent-2) 50%, var(--line-2));
+    }
+    .phase { position: relative; padding-bottom: 48px; }
+    .phase:last-child { padding-bottom: 0; }
+    .phase::before {
+      content: ""; position: absolute; left: -36px; top: 6px;
+      width: 15px; height: 15px; border: 1.5px solid var(--line-2); background: var(--bg);
+      transform: rotate(45deg) scale(0.75);
+    }
+    .phase.active::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 16px rgba(198, 255, 61, 0.6); }
+    .phase.next::before { border-color: var(--accent-2); }
+    .phase-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .phase-meta .code { color: var(--text); border: 1px solid var(--line-2); padding: 2px 8px; }
+    .phase.active .phase-meta .code { border-color: var(--accent); color: var(--accent); }
+    .phase h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 12px 0 8px; }
+    .phase > p { color: var(--muted); max-width: 680px; }
+    .phase ul { list-style: none; margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; max-width: 820px; }
+    .phase li { font-size: 14px; color: var(--muted); padding-left: 18px; position: relative; }
+    .phase li::before { content: "→"; position: absolute; left: 0; color: var(--dim); font-family: var(--mono); font-size: 12px; top: 2px; }
+
+    /* Audience */
+    .price {
+      display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+      margin: 0 0 40px;
+    }
+    .price b { font-size: clamp(44px, 7vw, 72px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .price span { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+    /* Repo tree */
+    .tree {
+      font-family: var(--mono); font-size: 13px; line-height: 1.9;
+      border: 1px solid var(--line); background: var(--bg-2); padding: 28px 32px;
+      color: var(--muted); overflow-x: auto; white-space: pre;
+    }
+    .tree b { color: var(--text); font-weight: 500; }
+    .tree i { color: var(--dim); font-style: normal; }
+
+    .licenses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 24px; }
+    .licenses div { background: var(--bg); padding: 20px 22px; }
+    .licenses b { display: block; font-size: 16px; font-weight: 600; }
+    .licenses span { font-size: 13px; color: var(--muted); }
+
+    /* CTA + footer */
+    .final { text-align: center; }
+    .final h2 { font-size: clamp(34px, 5.5vw, 60px); letter-spacing: -0.04em; font-weight: 600; line-height: 1.05; }
+    .final p { color: var(--muted); max-width: 560px; margin: 18px auto 0; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .pulse, .bar i::after, .robot .bot, .robot .shadow, .robot .eye, .robot .hop-x, .robot .hop-y, .robot .callouts, .actuator-figure .spin { animation: none; }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      nav ul { display: none; }
+      .hero { padding: 56px 0 56px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .robot { max-width: 380px; width: 100%; margin: 0 auto; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .hero-stats div:nth-child(2) { border-right: 0; }
+      .hero-stats div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .grid-2, .grid-3, .releases, .licenses { grid-template-columns: 1fr; }
+      .actuator-legend { grid-template-columns: 1fr 1fr; }
+      .actuator-figure { padding: 12px 4px 4px; }
+      .spec-list { grid-template-columns: 1fr 1fr; }
+      .phase ul { grid-template-columns: 1fr; }
+      .status-panel { padding: 28px 20px; }
+      section { padding: 72px 0; }
+      .wrap { padding: 0 16px; }
+      .tree { padding: 20px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <a href="#" class="brand">
+        <span class="brand-mark">K</span>
+        Kangaroo <small>/ upper limit labs</small>
+      </a>
+      <ul>
+        <li><a href="#vision">Vision</a></li>
+        <li><a href="#hardware">Hardware</a></li>
+        <li><a href="#actuator">Actuator</a></li>
+        <li><a href="#status">Status</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#open">Software</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+      <div class="hero-copy">
+      <div class="status-pill"><span class="pulse"></span>Release 1 in active development</div>
+      <h1>Legged robotics,<br><span>within reach.</span></h1>
+      <p class="lead">
+        Project Kangaroo is an open-software, sim-first legged robotics platform —
+        starting with a 4-DOF walker and scaling to a dynamic, backflipping biped
+        powered by 3D-printed actuators.
+      </p>
+      <div class="cta-row">
+        <a href="#status" class="btn primary">View build status →</a>
+        <a href="#roadmap" class="btn">Read the roadmap</a>
+      </div>
+      </div>
+
+      <figure class="robot">
+        <svg viewBox="0 0 400 450" role="img" aria-labelledby="robot-title">
+          <title id="robot-title">Expected look of the Kangaroo Release 1 robot: white body, OLED face in the head, camera in the center of the chest, and four servos at the hips and ankles.</title>
+          <defs>
+            <linearGradient id="g-body" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#dfe5eb"/>
+            </linearGradient>
+            <linearGradient id="g-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#c3ccd5"/>
+              <stop offset="1" stop-color="#9aa6b2"/>
+            </linearGradient>
+            <linearGradient id="g-servo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6f8fa"/>
+              <stop offset="1" stop-color="#d3dae1"/>
+            </linearGradient>
+            <radialGradient id="g-lens" cx="0.4" cy="0.38" r="0.7">
+              <stop offset="0" stop-color="#4f8db3"/>
+              <stop offset="0.45" stop-color="#173246"/>
+              <stop offset="1" stop-color="#05090d"/>
+            </radialGradient>
+            <filter id="f-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="f-blur"><feGaussianBlur stdDeviation="6"/></filter>
+          </defs>
+
+          <g class="hop-x">
+          <ellipse class="shadow" cx="180" cy="428" rx="104" ry="9" fill="#000" opacity="0.55" filter="url(#f-blur)"/>
+
+          <g class="hop-y">
+          <g class="bot">
+            <!-- Feet -->
+            <rect x="98" y="394" width="84" height="20" rx="9" fill="url(#g-side)"/>
+            <rect x="92" y="398" width="84" height="20" rx="9" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+            <rect x="190" y="394" width="84" height="20" rx="9" fill="url(#g-side)"/>
+            <rect x="184" y="398" width="84" height="20" rx="9" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+
+            <!-- Ankle servos -->
+            <g>
+              <rect x="108" y="374" width="64" height="8" rx="2" fill="#d3dae1" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="114" y="366" width="52" height="32" rx="4" fill="url(#g-servo)" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="128" cy="382" r="8" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="124" y="368" width="8" height="28" rx="4" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="128" cy="382" r="2.2" fill="#6b7682"/>
+            </g>
+            <g>
+              <rect x="188" y="374" width="64" height="8" rx="2" fill="#d3dae1" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="194" y="366" width="52" height="32" rx="4" fill="url(#g-servo)" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="232" cy="382" r="8" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="228" y="368" width="8" height="28" rx="4" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="232" cy="382" r="2.2" fill="#6b7682"/>
+            </g>
+
+            <!-- Leg brackets -->
+            <rect x="128" y="304" width="24" height="66" rx="5" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+            <circle cx="140" cy="322" r="3" fill="#c3ccd5"/><circle cx="140" cy="352" r="3" fill="#c3ccd5"/>
+            <rect x="208" y="304" width="24" height="66" rx="5" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+            <circle cx="220" cy="322" r="3" fill="#c3ccd5"/><circle cx="220" cy="352" r="3" fill="#c3ccd5"/>
+
+            <!-- Neck -->
+            <rect x="166" y="126" width="28" height="20" rx="4" fill="url(#g-side)"/>
+
+            <!-- Torso -->
+            <rect x="113" y="134" width="150" height="140" rx="22" fill="url(#g-side)"/>
+            <rect x="105" y="140" width="150" height="140" rx="22" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+            <path d="M121 236 H239" stroke="#cfd6dd" stroke-width="1"/>
+            <circle cx="235" cy="160" r="3" fill="#c6ff3d" filter="url(#f-glow)"/>
+            <rect x="121" y="252" width="22" height="4" rx="2" fill="#cfd6dd"/>
+            <rect x="121" y="260" width="14" height="4" rx="2" fill="#cfd6dd"/>
+
+            <!-- Chest camera -->
+            <circle cx="180" cy="194" r="29" fill="#e3e8ed" stroke="#b8c2cc" stroke-width="1"/>
+            <circle cx="180" cy="194" r="21" fill="#0b0f14"/>
+            <circle cx="180" cy="194" r="14" fill="url(#g-lens)"/>
+            <circle cx="180" cy="194" r="5" fill="#04070a"/>
+            <ellipse cx="174" cy="188" rx="4" ry="2.6" fill="#ffffff" opacity="0.75" transform="rotate(-30 174 188)"/>
+
+            <!-- Hip servos -->
+            <g>
+              <rect x="120" y="262" width="40" height="48" rx="4" fill="url(#g-servo)" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="114" y="276" width="52" height="7" rx="2" fill="#d3dae1" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="140" cy="296" r="8" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="128" y="292" width="24" height="8" rx="4" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="140" cy="296" r="2.2" fill="#6b7682"/>
+            </g>
+            <g>
+              <rect x="200" y="262" width="40" height="48" rx="4" fill="url(#g-servo)" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="194" y="276" width="52" height="7" rx="2" fill="#d3dae1" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="220" cy="296" r="8" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <rect x="208" y="292" width="24" height="8" rx="4" fill="#ffffff" stroke="#aeb8c2" stroke-width="1"/>
+              <circle cx="220" cy="296" r="2.2" fill="#6b7682"/>
+            </g>
+
+            <!-- Head with OLED -->
+            <rect x="126" y="32" width="124" height="94" rx="18" fill="url(#g-side)"/>
+            <rect x="118" y="38" width="124" height="94" rx="18" fill="url(#g-body)" stroke="#b8c2cc" stroke-width="1"/>
+            <rect x="132" y="52" width="96" height="66" rx="9" fill="#05080b" stroke="#2a323b" stroke-width="2"/>
+            <g filter="url(#f-glow)" fill="#7ef3ff">
+              <rect class="eye" x="153" y="68" width="16" height="22" rx="6"/>
+              <rect class="eye" x="191" y="68" width="16" height="22" rx="6"/>
+              <path d="M170 100 Q180 108 190 100" fill="none" stroke="#7ef3ff" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+          </g>
+          </g>
+
+          <!-- Callouts -->
+          <g class="callouts" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1" fill="#8a96a3">
+            <path d="M242 70 H300" stroke="#39e0ff" stroke-opacity="0.5" stroke-width="1"/>
+            <circle cx="242" cy="70" r="2.5" fill="#39e0ff"/>
+            <text x="304" y="66">0.96" OLED</text>
+            <text x="304" y="79" fill="#5b6570">FACE</text>
+
+            <path d="M209 194 H300" stroke="#39e0ff" stroke-opacity="0.5" stroke-width="1"/>
+            <circle cx="209" cy="194" r="2.5" fill="#39e0ff"/>
+            <text x="304" y="190">OV2640</text>
+            <text x="304" y="203" fill="#5b6570">CHEST CAM</text>
+
+            <path d="M240 286 H300" stroke="#39e0ff" stroke-opacity="0.5" stroke-width="1"/>
+            <circle cx="240" cy="286" r="2.5" fill="#39e0ff"/>
+            <path d="M246 382 H280 L300 286" stroke="#39e0ff" stroke-opacity="0.5" stroke-width="1" fill="none"/>
+            <circle cx="246" cy="382" r="2.5" fill="#39e0ff"/>
+            <text x="304" y="282">MG90S ×4</text>
+            <text x="304" y="295" fill="#5b6570">HIP + ANKLE</text>
+          </g>
+        </svg>
+        <figcaption>Expected look · R1 concept render · white prototype</figcaption>
+      </figure>
+      </div>
+
+      <div class="hero-stats">
+        <div><b>Sim-first</b><span>MuJoCo digital twin</span></div>
+        <div><b>4 → 6+</b><span>Degrees of freedom</span></div>
+        <div><b>&lt;450 g</b><span>R1 chassis target</span></div>
+        <div><b>Open</b><span>Software &amp; curriculum</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="vision">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Vision</div>
+        <h2>High-performance legged robots shouldn't be out of reach.</h2>
+        <p>Proprietary actuators and heavy onboard compute keep legged robotics out of reach for most learners. Kangaroo breaks that barrier with two principles.</p>
+      </div>
+      <div class="grid-2 reveal">
+        <div class="cell">
+          <div class="idx">01 — SIM-FIRST</div>
+          <h3>Digital twin before hardware</h3>
+          <p>Design, test and tune walking and jumping gaits in MuJoCo on any laptop before touching hardware. The same controller drives both the simulation and the real robot.</p>
+        </div>
+        <div class="cell">
+          <div class="idx">02 — MODULAR PROGRESSION</div>
+          <h3>Start simple, scale to dynamic</h3>
+          <p>Begin with off-the-shelf micro servos and a single ESP32-S3-CAM, then graduate to custom 3D-printed quasi-direct-drive actuators for hopping, jumping and flips.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hardware">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Release 1 · Hardware</div>
+        <h2>A 4-DOF biped that walks, sees and emotes.</h2>
+        <p>Single ESP32-S3-CAM in the chest for a low center of gravity, a feather-light OLED head, and heavy compute offloaded to your laptop or phone over Wi-Fi.</p>
+      </div>
+      <dl class="spec-list reveal">
+        <div><dt>Compute</dt><dd>ESP32-S3-CAM (N16R8)</dd></div>
+        <div><dt>Vision</dt><dd>OV2640 · MJPEG over Wi-Fi</dd></div>
+        <div><dt>Actuation</dt><dd>4× MG90S metal-gear servo</dd></div>
+        <div><dt>Servo driver</dt><dd>PCA9685 16-ch PWM (I2C)</dd></div>
+        <div><dt>Display</dt><dd>0.96" SSD1306 OLED eyes</dd></div>
+        <div><dt>Power</dt><dd>2S 18650 · dual 5 V buck rails</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="actuator">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">The heart · built in-house</div>
+        <h2>Our own actuator, designed and built in our lab.</h2>
+        <p>Every jump, landing and backflip Kangaroo makes comes from one module we engineer ourselves: a brushless motor, a low-ratio planetary gearbox, a magnetic encoder and field-oriented control, packed into a compact quasi-direct-drive actuator.</p>
+      </div>
+
+      <figure class="actuator-figure reveal">
+        <svg viewBox="0 18 1000 342" role="img" aria-labelledby="act-title">
+          <title id="act-title">Exploded concept illustration of the Upper Limit Labs quasi-direct-drive actuator: FOC driver board, magnetic encoder, stator with copper windings, rotor with permanent magnets, planetary gearbox and output flange, lined up on one shaft.</title>
+          <defs>
+            <linearGradient id="a-pla" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset="1" stop-color="#8f9ba7"/></linearGradient>
+            <linearGradient id="a-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c2cb"/><stop offset="1" stop-color="#4f5963"/></linearGradient>
+            <linearGradient id="a-pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5446"/><stop offset="1" stop-color="#0c241d"/></linearGradient>
+            <linearGradient id="a-copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a36a"/><stop offset="1" stop-color="#9a5228"/></linearGradient>
+            <filter id="a-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+
+          <!-- shaft axis -->
+          <path d="M40 220 H970" stroke="#39e0ff" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 6"/>
+
+          <!-- 1 FOC driver board -->
+          <g transform="translate(104 220) scale(0.35 1)"><rect x="-62" y="-62" width="124" height="124" rx="8" fill="#08140f"/></g>
+          <g transform="translate(110 220) scale(0.35 1)">
+            <rect x="-62" y="-62" width="124" height="124" rx="8" fill="url(#a-pcb)" stroke="#3f8f73" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path d="M-50 -40 H-20 V-10 M50 40 H20 V10 M-50 40 H-20 M50 -40 H20" stroke="#c6ff3d" stroke-opacity="0.55" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>
+            <rect x="-18" y="-18" width="36" height="36" rx="3" fill="#15191e"/>
+            <rect x="-48" y="-56" width="14" height="10" rx="1" fill="#2a3038"/><rect x="-26" y="-56" width="14" height="10" rx="1" fill="#2a3038"/><rect x="-4" y="-56" width="14" height="10" rx="1" fill="#2a3038"/>
+            <circle cx="44" cy="-44" r="5" fill="#c6ff3d" filter="url(#a-glow)"/>
+            <rect x="-50" y="46" width="10" height="10" fill="#d98a4a"/><rect x="-32" y="46" width="10" height="10" fill="#d98a4a"/><rect x="-14" y="46" width="10" height="10" fill="#d98a4a"/>
+          </g>
+
+          <!-- 2 magnetic encoder board + shaft magnet -->
+          <ellipse cx="232" cy="220" rx="12" ry="34" fill="#0c241d"/>
+          <rect x="232" y="186" width="6" height="68" fill="url(#a-pcb)"/>
+          <g transform="translate(238 220) scale(0.35 1)">
+            <circle r="34" fill="url(#a-pcb)" stroke="#3f8f73" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <rect x="-8" y="-8" width="16" height="16" rx="2" fill="#15191e"/>
+          </g>
+          <g transform="translate(268 220) scale(0.35 1)">
+            <g class="spin spin-fast"><path d="M0 -10 A10 10 0 0 1 0 10 Z" fill="#c6ff3d"/><path d="M0 10 A10 10 0 0 1 0 -10 Z" fill="#39e0ff"/></g>
+          </g>
+
+          <!-- 3 stator with copper windings -->
+          <ellipse cx="368" cy="220" rx="23.8" ry="68" fill="url(#a-steel)"/>
+          <rect x="368" y="152" width="20" height="136" fill="url(#a-steel)"/>
+          <g transform="translate(388 220) scale(0.35 1)">
+            <circle r="68" fill="#5b6570" stroke="#aab4be" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <circle r="50" fill="none" stroke="url(#a-copper)" stroke-width="28" stroke-dasharray="16 10.18"/>
+            <circle r="24" fill="#2a3038"/><circle r="8" fill="#0b0e12"/>
+          </g>
+
+          <!-- 4 rotor bell with permanent magnets -->
+          <ellipse cx="510" cy="220" rx="28.7" ry="82" fill="url(#a-steel)"/>
+          <rect x="510" y="138" width="30" height="164" fill="url(#a-steel)"/>
+          <g transform="translate(540 220) scale(0.35 1)">
+            <circle r="82" fill="#c9d1d9" stroke="#e8edf2" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <circle r="74" fill="#0b0e12"/>
+            <g class="spin">
+              <circle r="69" fill="none" stroke="#c6ff3d" stroke-width="10" stroke-dasharray="15.48 15.48"/>
+              <circle r="69" fill="none" stroke="#39e0ff" stroke-width="10" stroke-dasharray="15.48 15.48" stroke-dashoffset="15.48"/>
+            </g>
+            <circle r="7" fill="#aab4be"/>
+          </g>
+
+          <!-- 5 planetary gearbox -->
+          <ellipse cx="690" cy="220" rx="28" ry="80" fill="url(#a-pla)"/>
+          <rect x="690" y="140" width="26" height="160" fill="url(#a-pla)"/>
+          <g transform="translate(716 220) scale(0.35 1)">
+            <circle r="80" fill="#eef2f5" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <circle r="60" fill="#0b0e12"/>
+            <circle r="58" fill="none" stroke="#eef2f5" stroke-width="6" stroke-dasharray="3.8 3.79"/>
+            <g class="spin spin-slow">
+              <g fill="#dfe5eb">
+                <circle cx="0" cy="-34" r="19"/><circle cx="29.4" cy="17" r="19"/><circle cx="-29.4" cy="17" r="19"/>
+              </g>
+              <g fill="none" stroke="#dfe5eb" stroke-width="5" stroke-dasharray="3.9 3.95">
+                <circle cx="0" cy="-34" r="20"/><circle cx="29.4" cy="17" r="20"/><circle cx="-29.4" cy="17" r="20"/>
+              </g>
+              <g fill="#5b6570"><circle cx="0" cy="-34" r="4"/><circle cx="29.4" cy="17" r="4"/><circle cx="-29.4" cy="17" r="4"/></g>
+            </g>
+            <g class="spin spin-fast">
+              <circle r="11" fill="#aab4be"/>
+              <circle r="12" fill="none" stroke="#aab4be" stroke-width="4" stroke-dasharray="3.77 3.77"/>
+            </g>
+          </g>
+
+          <!-- 6 output flange -->
+          <ellipse cx="862" cy="220" rx="21" ry="60" fill="url(#a-pla)"/>
+          <rect x="862" y="160" width="12" height="120" fill="url(#a-pla)"/>
+          <g transform="translate(874 220) scale(0.35 1)">
+            <circle r="60" fill="#f4f7f9" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <g class="spin spin-slow">
+              <g fill="#8f9ba7">
+                <circle cx="0" cy="-40" r="5"/><circle cx="34.6" cy="-20" r="5"/><circle cx="34.6" cy="20" r="5"/>
+                <circle cx="0" cy="40" r="5"/><circle cx="-34.6" cy="20" r="5"/><circle cx="-34.6" cy="-20" r="5"/>
+              </g>
+            </g>
+            <circle r="17" fill="none" stroke="#c6ff3d" stroke-width="3" filter="url(#a-glow)"/>
+            <circle r="8" fill="#5b6570"/>
+          </g>
+
+          <!-- markers -->
+          <g font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle" fill="#07090c" font-weight="500">
+            <g stroke="#39e0ff" stroke-opacity="0.5" stroke-width="1">
+              <path d="M110 120 V148"/><path d="M238 120 V180"/><path d="M380 70 V146"/><path d="M528 50 V132"/><path d="M705 60 V134"/><path d="M870 110 V154"/>
+            </g>
+            <g fill="#c6ff3d">
+              <circle cx="110" cy="108" r="12"/><circle cx="238" cy="108" r="12"/><circle cx="380" cy="58" r="12"/>
+              <circle cx="528" cy="38" r="12"/><circle cx="705" cy="48" r="12"/><circle cx="870" cy="98" r="12"/>
+            </g>
+            <text x="110" y="112.5">1</text><text x="238" y="112.5">2</text><text x="380" y="62.5">3</text>
+            <text x="528" y="42.5">4</text><text x="705" y="52.5">5</text><text x="870" y="102.5">6</text>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1" fill="#5b6570" text-anchor="middle">
+            <text x="110" y="330">ELECTRONICS</text>
+            <text x="455" y="345">MOTOR</text>
+            <text x="790" y="345">TRANSMISSION</text>
+          </g>
+          <g stroke="#5b6570" stroke-width="1" fill="none">
+            <path d="M60 312 H160"/><path d="M330 327 H580"/><path d="M670 327 H910"/>
+          </g>
+        </svg>
+        <figcaption>Concept illustration · R2 quasi-direct-drive actuator · not to scale</figcaption>
+      </figure>
+
+      <div class="actuator-legend reveal">
+        <div><b><i>01</i>FOC driver</b><span>Field-oriented control for precise torque, smooth motion and virtual springiness.</span></div>
+        <div><b><i>02</i>Magnetic encoder</b><span>Reads the motor shaft angle thousands of times a second for closed-loop control.</span></div>
+        <div><b><i>03</i>Stator</b><span>Copper windings that turn current into a rotating magnetic field.</span></div>
+        <div><b><i>04</i>Rotor</b><span>Permanent magnets on a brushless outrunner: high power for its weight.</span></div>
+        <div><b><i>05</i>Planetary gearbox</b><span>A low reduction that multiplies torque yet stays backdrivable, so legs absorb landings.</span></div>
+        <div><b><i>06</i>Output</b><span>Drives the leg joint directly, ready for hops, jumps and flips.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <div class="status-panel reveal">
+        <div class="status-top">
+          <div>
+            <div class="eyebrow">Build status</div>
+            <h2>Work is in progress.</h2>
+          </div>
+          <span class="tag">All dates tentative</span>
+        </div>
+
+        <div class="releases">
+          <div class="release">
+            <div class="label">RELEASE 1 · 4-DOF WALKER + DIGITAL TWIN</div>
+            <div class="when">~ Feb 2027 <small>· around week 1</small></div>
+            <p>Walk forward, turn left/right, stream live video, animated OLED expressions and a real-time MuJoCo twin.</p>
+            <div class="bar"><i style="width: 70%"></i></div>
+            <div class="bar-meta"><span>IN DEVELOPMENT</span><span>TARGET WINDOW</span></div>
+          </div>
+          <div class="release">
+            <div class="label">RELEASE 2 · DYNAMIC JUMPING KANGAROO</div>
+            <div class="when">~ Apr 2027 <small>· ~2 months after R1</small></div>
+            <p>6+ DOF legs, onboard IMU and 3D-printed QDD actuators for hopping, jumping and — eventually — backflips.</p>
+            <div class="bar"><i style="width: 18%"></i></div>
+            <div class="bar-meta"><span>RESEARCH &amp; DESIGN</span><span>TARGET WINDOW</span></div>
+          </div>
+        </div>
+
+        <p class="disclaimer">
+          * Timelines, features and specifications shown here are tentative estimates and not commitments.
+          This is an active research project — scope and schedule may shift as we test, learn and iterate.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Roadmap</div>
+        <h2>What we're engineering, phase by phase.</h2>
+        <p>The full plan from a servo-driven walker to a dynamic, backflipping biped. All milestones are tentative.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="phase active reveal">
+          <div class="phase-meta"><span class="code">R0</span><span>Now → Jan 2027</span><span>· In progress</span></div>
+          <h3>Foundations: CAD, sim &amp; firmware</h3>
+          <p>Lock the v1.1 mechanical layout and stand up the digital twin and control pipeline.</p>
+          <ul>
+            <li>R1 chassis, hip/ankle brackets &amp; foot plates design</li>
+            <li>MJCF/URDF model with real MG90S torque limits (~0.2 Nm)</li>
+            <li>ESP32-S3-CAM firmware: MJPEG stream, UDP/WebSocket, I2C</li>
+            <li>Python control SDK with shared Sim &amp; Real backends</li>
+          </ul>
+        </div>
+
+        <div class="phase next reveal">
+          <div class="phase-meta"><span class="code">R1</span><span>~ Feb 2027, week 1</span><span>· Tentative</span></div>
+          <h3>4-DOF walking base &amp; digital twin</h3>
+          <p>A bare-minimum, affordable walking robot mirrored by a live simulation.</p>
+          <ul>
+            <li>Otto-style waddle gait: forward walk, left/right turns</li>
+            <li>Live chest-camera video streaming over Wi-Fi</li>
+            <li>Animated eyes &amp; status on the OLED head</li>
+            <li>Real-time robot ↔ MuJoCo twin mirroring</li>
+            <li>Wiring, assembly &amp; getting-started guides</li>
+            <li>Companion vision &amp; IK on laptop or phone</li>
+          </ul>
+        </div>
+
+        <div class="phase reveal">
+          <div class="phase-meta"><span class="code">R1.1</span><span>~ Feb–Mar 2027</span><span>· Optional upgrade</span></div>
+          <h3>6-DOF active vision</h3>
+          <p>A modular neck mount adds pan &amp; tilt for expressive, tracking-capable heads.</p>
+          <ul>
+            <li>2× MG90S neck pan/tilt on PCA9685 CH 4–5</li>
+            <li>Face &amp; object tracking via companion compute</li>
+          </ul>
+        </div>
+
+        <div class="phase reveal">
+          <div class="phase-meta"><span class="code">R1.5</span><span>~ Mar 2027</span><span>· Bridge milestone</span></div>
+          <h3>Single-leg hopping test rig</h3>
+          <p>Validate custom actuators on a constrained pivot arm before building a full jumping biped — just 2 actuators instead of 6+.</p>
+          <ul>
+            <li>3D-printed gearbox durability under impact</li>
+            <li>Field-Oriented Control (FOC) loop tuning</li>
+            <li>Sim-to-real jumping physics verified in MuJoCo</li>
+            <li>Hip + knee custom actuator pair</li>
+          </ul>
+        </div>
+
+        <div class="phase reveal">
+          <div class="phase-meta"><span class="code">R2</span><span>~ Apr 2027 (≈ R1 + 2 months)</span><span>· Tentative</span></div>
+          <h3>Dynamic jumping &amp; backflipping Kangaroo</h3>
+          <p>Dynamic legged locomotion with affordable, 3D-printed quasi-direct-drive actuators inspired by open-source Mini Cheetah designs.</p>
+          <ul>
+            <li>6+ DOF legs: hip, knee &amp; ankle per leg</li>
+            <li>Onboard IMU (MPU6050 / BNO085) for mid-air attitude</li>
+            <li>Repurposed drone BLDC motors</li>
+            <li>Backdrivable 6:1–9:1 3D-printed planetary gearboxes</li>
+            <li>PETG / PA-CF / PC housings with metal sun gears</li>
+            <li>AS5600 / AS5048A magnetic encoders</li>
+            <li>SimpleFOC torque control &amp; virtual compliance</li>
+            <li>Reinforcement-learned gaits trained in MuJoCo</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Built for</div>
+        <h2>Engineers, researchers &amp; scholars.</h2>
+      </div>
+      <div class="price reveal">
+        <b>Hardware kits</b>
+        <span>ready-to-build kits for each release · available from Upper Limit Labs</span>
+      </div>
+      <div class="grid-3 reveal">
+        <div class="cell">
+          <div class="idx">ENGINEERS</div>
+          <h3>Build &amp; hack</h3>
+          <p>A ready-to-build kit, open firmware and a clean Python SDK. Fork the software, extend it, build your own projects on top of it.</p>
+        </div>
+        <div class="cell">
+          <div class="idx">RESEARCHERS</div>
+          <h3>Sim-to-real testbed</h3>
+          <p>A lightweight MuJoCo digital twin for gait design, RL and control experiments — validated on real hardware.</p>
+        </div>
+        <div class="cell">
+          <div class="idx">SCHOLARS</div>
+          <h3>Learn by doing</h3>
+          <p>Kinematics, embedded systems, computer vision and reinforcement learning in one documented platform, with lab experiments to follow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="open">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Open software</div>
+        <h2>Open software, sim-first.</h2>
+        <p>Firmware, Python SDK, MuJoCo digital twin, experiments and curriculum are open source, so you can simulate, train and contribute from day one.</p>
+      </div>
+      <div class="tree reveal"><b>project-kangaroo-by-upperlimitlabs/</b>
+├── <b>claw-4dof/</b>    <i># 4-DOF Claw: firmware, SDK, digital twin</i>
+├── <b>sim/</b>          <i># MuJoCo MJCF/URDF models &amp; physics scripts</i>
+├── <b>firmware/</b>     <i># ESP32-S3-CAM code (MJPEG + UDP + I2C)</i>
+├── <b>control/</b>      <i># Python SDK: gait, vision, sim-to-real</i>
+├── <b>actuators/</b>    <i># R2 SimpleFOC configs &amp; actuator control</i>
+├── <b>experiments/</b>  <i># RL training, lab exercises, curriculum</i>
+└── <b>docs/</b>         <i># assembly guides, wiring, components</i></div>
+      <div class="licenses reveal">
+        <div><b>Apache 2.0</b><span>Code, firmware, digital twin &amp; experiments</span></div>
+        <div><b>CC BY 4.0</b><span>Documentation, guides &amp; curriculum</span></div>
+        <div><b>Hardware kits</b><span>Available from Upper Limit Labs</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap reveal">
+      <div class="eyebrow">Join the build</div>
+      <h2 style="margin-top: 16px;">Help us push legged robotics<br>to its upper limit.</h2>
+      <p>Follow along, contribute to the sim and firmware, or get a Kangaroo kit when Release 1 lands.</p>
+      <div class="cta-row">
+        <a href="#roadmap" class="btn primary">Explore the roadmap →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Upper Limit Labs · Project Kangaroo</span>
+      <span>All timelines tentative · Not a commitment</span>
+    </div>
+  </footer>
+
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
